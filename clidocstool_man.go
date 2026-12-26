@@ -15,11 +15,7 @@
 package clidocstool
 
 import (
-	"fmt"
 	"log"
-	"os"
-	"strconv"
-	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/cobra/doc"
@@ -35,21 +31,6 @@ func (c *Client) GenManTree(cmd *cobra.Command) error {
 
 	if c.manHeader == nil {
 		c.manHeader = &doc.GenManHeader{}
-	}
-
-	// TODO(thaJeztah): Remove this once Cobra handles SOURCE_DATE_EPOCH in UTC
-	// (https://github.com/spf13/cobra/pull/2603) and rejects negative timestamps.
-	if c.manHeader.Date == nil {
-		if epoch := os.Getenv("SOURCE_DATE_EPOCH"); epoch != "" {
-			unixEpoch, err := strconv.ParseInt(epoch, 10, 64)
-			// SOURCE_DATE_EPOCH does not allow dates before 1970:
-			// https://reproducible-builds.org/specs/source-date-epoch/
-			if err != nil || unixEpoch < 0 {
-				return fmt.Errorf("invalid SOURCE_DATE_EPOCH: %q", epoch)
-			}
-			date := time.Unix(unixEpoch, 0).UTC()
-			c.manHeader.Date = &date
-		}
 	}
 
 	if c.manHeader.Source == "" {
